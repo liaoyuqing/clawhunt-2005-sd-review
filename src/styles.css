@@ -1,0 +1,99 @@
+:root {
+  --ink: #1d2129;
+  --ink-soft: #5a6472;
+  --line: #e5e7eb;
+  --bg: #f4f6f9;
+  font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; background: var(--bg); }
+
+.workbench { min-height: 100vh; display: flex; flex-direction: column; }
+
+.wb-head {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 16px 24px; background: #fff; border-bottom: 1px solid var(--line);
+}
+
+.wb-head h1 { font-size: 20px; margin: 0; }
+
+.wb-stats { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+.wb-clock { color: var(--ink-soft); font-size: 12px; }
+
+.wb-notice { color: #0052d9; font-size: 13px; }
+
+.wb-body { display: flex; gap: 16px; padding: 16px 24px 32px; align-items: flex-start; }
+
+.queue { width: 720px; flex: 0 0 720px; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+
+.queue-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+
+.queue-head h2 { font-size: 16px; margin: 0; }
+
+.queue-total { color: var(--ink-soft); font-size: 12px; }
+
+.queue-row { cursor: pointer; }
+
+.queue-row.is-active { background: #eef4ff; }
+
+.sla-badge { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 超时条目整行标红：单元格文字统一取红色变量，与 OVERDUE_COLOR 同值。 */
+.queue-row.is-overdue td,
+.queue-row.is-overdue .t-table__cell--ellipsis { color: rgb(227, 77, 89); }
+
+.detail { flex: 1 1 auto; min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px 24px; }
+
+.detail-inner { display: flex; flex-direction: column; gap: 16px; }
+
+.detail-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+.detail-head h2 { font-size: 18px; margin: 0; }
+
+.raw-text { line-height: 2; margin: 0; background: #fafbfc; border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; }
+
+.field-mark { padding: 2px 4px; border-bottom: 2px solid; border-radius: 3px; font-weight: 600; }
+
+.field-grid { display: flex; flex-direction: column; gap: 10px; }
+
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
+
+.field-ai { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.field-label { color: var(--ink-soft); font-size: 12px; min-width: 64px; }
+
+.ai-text { font-weight: 600; }
+
+.dup-panel { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: #fffdf7; }
+
+.dup-head { display: flex; align-items: baseline; gap: 8px; }
+
+.dup-head h3 { margin: 0; font-size: 15px; }
+
+.dup-list { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 10px; }
+
+.dup-item { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; background: #fff; display: flex; flex-direction: column; gap: 8px; }
+
+.dup-item-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.dup-title { font-weight: 600; }
+
+.dup-rules { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--ink-soft); }
+
+.dup-actions { display: flex; gap: 8px; }
+
+.dup-empty { color: var(--ink-soft); margin: 8px 0 0; }
+
+.detail-actions { display: flex; gap: 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+
+.dialog-body { display: flex; flex-direction: column; gap: 8px; }
+
+.dialog-label { font-size: 13px; color: var(--ink-soft); }
+
+.dialog-error { color: rgb(227, 77, 89); font-size: 13px; margin: 0; }
+
+.detail-empty { color: var(--ink-soft); }

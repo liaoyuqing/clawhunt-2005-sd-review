@@ -1,0 +1,59 @@
+# 负向对照（mutation）证据 — 证明用例真的会红
+
+做法：每次只改一处实现源码（src/lib 下），跑相关用例，记录失败清单，然后把源码还原。
+还原后完整套件复跑：Test Files 7 passed (7) / Tests 83 passed (83)，exit_code=0。
+
+## M1 — src/lib/review.ts 的 normalizeNote 直接原样返回（取消空白规整）
+
+改动前：return input.replace(/[\u3000\s]+/g, " ").trim();
+改动后：return input;
+命令：npx vitest run tests/review.test.ts tests/actions.test.ts tests/review-workbench.spec.tsx
+exit_code=1；Test Files  3 failed (3)；Tests  10 failed | 29 passed (39)
+失败用例（10 条）：
+1. tests/actions.test.ts > performReject —— 绕过界面直接调也不会漏过接口 > 纯空格：同样拦在接口之前
+2. tests/actions.test.ts > performReject —— 绕过界面直接调也不会漏过接口 > 填了原因才真正调用接口，且传的是规整后的文本
+3. tests/actions.test.ts > performRequestRevision —— 意见必填 > 空意见不触发接口
+4. tests/actions.test.ts > performRequestRevision —— 意见必填 > 有意见时按规整文本调用
+5. tests/review-workbench.spec.tsx > AC3 驳回未填原因无法提交 > 只输入空格同样被拦下
+6. tests/review.test.ts > normalizeNote > 去首尾空白并把连续空白压成一个空格
+7. tests/review.test.ts > normalizeNote > 全角空格与制表符也算空白
+8. tests/review.test.ts > validateReject（驳回原因必填） > 纯空格被拦下
+9. tests/review.test.ts > validateReject（驳回原因必填） > 正常原因通过并返回规整后的文本
+10. tests/review.test.ts > validateRevision（修改意见必填） > 空与纯空格被拦下，错误码区分于驳回
+
+## M2 — src/lib/sla.ts 的 isOverdue 阈值改成 0
+
+改动前：return businessMsBetween(new Date(submittedAt), now) > workdayHours * HOUR;
+改动后：return businessMsBetween(new Date(submittedAt), now) > 0;
+命令：npx vitest run tests/sla.test.ts tests/review-workbench.spec.tsx
+exit_code=1；Test Files  2 failed (2)；Tests  6 failed | 26 passed (32)
+失败用例（6 条）：
+1. tests/review-workbench.spec.tsx > AC2 超时条目在列表中标红 > 未超时行不带红色（反向对照）
+2. tests/sla.test.ts > isOverdue（阈值 1 个工作日 = 8 工作时） > 恰好 8 个工作时不算超时
+3. tests/sla.test.ts > isOverdue（阈值 1 个工作日 = 8 工作时） > 周一上午提交、周二上午判定未超时（跨夜不算）
+4. tests/sla.test.ts > isOverdue（阈值 1 个工作日 = 8 工作时） > workdayHours 可注入：放宽到 16 小时后同一条不再超时
+5. tests/sla.test.ts > addBusinessHours / reviewDeadline > reviewDeadline 与 isOverdue 的判定边界一致
+6. tests/sla.test.ts > buildQueue > 超时标记与倒计时文案逐条正确
+说明：第 1 条就是对 AC2 的反向对照——阈值被改坏时，「未超时行不带红色」立刻变红。
+
+## M3 — src/lib/actions.ts 的 performMerge 把 target_id 写成当前条目
+
+改动前：await api.mergeInto(request); 与 return { ok: true, targetId: request.targetId };
+改动后：await api.mergeInto({ ...request, targetId: submission.id }); 与 return { ok: true, targetId: submission.id };
+命令：npx vitest run tests/actions.test.ts tests/review-workbench.spec.tsx
+exit_code=1；Test Files  2 failed (2)；Tests  6 failed | 16 passed (22)
+失败用例（6 条）：
+1. tests/actions.test.ts > performMerge —— 合并接口收到正确的 target_id > targetId 等于候选 id
+2. tests/actions.test.ts > performMerge —— 合并接口收到正确的 target_id > targetId 不等于当前条目 id（反向断言，防止把自身当目标）
+3. tests/actions.test.ts > performMerge —— 合并接口收到正确的 target_id > 换一个候选时 target_id 跟着换（证明不是写死的常量）
+4. tests/review-workbench.spec.tsx > AC4 点击合并以正确的 target_id 调用接口 > 点第一条候选的合并按钮，接口收到的 targetId 等于该候选 id
+5. tests/review-workbench.spec.tsx > AC4 点击合并以正确的 target_id 调用接口 > targetId 不是当前条目 id
+6. tests/review-workbench.spec.tsx > AC4 点击合并以正确的 target_id 调用接口 > 点第二条候选时 targetId 换成第二条（证明取值来自被点击的候选）
+
+## 结论
+
+三处改动分别只打红与它相关的用例子集，且 AC2 / AC3 / AC4 各自都有对应用例变红：
+- AC2 有「未超时行不带红色」反向对照用例（M2 下变红）
+- AC3 有纯空格与绕过界面直调用例（M1 下变红 10 条）
+- AC4 有 targetId 等于候选、不等于自身、换候选跟着换三条断言（M3 下变红 6 条）
+还原后 83 条用例全绿，说明用例不是空跑。

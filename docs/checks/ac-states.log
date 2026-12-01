@@ -1,0 +1,24 @@
+AC	状态项	期望值	实测值	证据文件
+AC1	三张截图存在且非空	docs/screenshots/ 下 3 个 png，均 >0 字节	01-queue-overdue.png 494325B；02-detail-highlight.png 494475B；03-duplicate-panel.png 67091B	docs/screenshots/01-queue-overdue.png, docs/screenshots/02-detail-highlight.png, docs/screenshots/03-duplicate-panel.png
+AC1	列表截图内容	待审核 5 条，表格列齐全	queue_rows=5，queue_total_text=5 条，queue_is_tdesign_table=true	docs/checks/browser-checks.json
+AC1	详情高亮截图内容	原始描述里 5 个字段各一种颜色	highlight_field_count=5，highlight_color_distinct=5	docs/checks/browser-checks.json
+AC1	候选重复面板截图内容	2 条候选，带相似度与命中规则	dup_items=2，dup_first_similarity=相似度 91%，dup_first_rules=命中规则：标题相似同一区域容量一致	docs/screenshots/03-duplicate-panel.png
+AC2	超时行颜色	红 rgb(227, 77, 89)	overdue_row_style.color=rgb(227, 77, 89)，overdue_row_color_is_red=true	docs/checks/browser-checks.json
+AC2	超时条数	5 条里 2 条超时	stat_overdue_text=超时 2	docs/screenshots/01-queue-overdue.png
+AC2	非超时行反向对照	不是红色	normal_row_style.color=rgba(0, 0, 0, 0.9)，normal_row_color_is_not_red=true	docs/checks/browser-checks.json
+AC2	单元测试固定基准时刻	未超时行 style.color 为空串	it 未超时行不带红色（反向对照）通过	tests/review-workbench.spec.tsx
+AC3	驳回空原因	弹窗不关、接口 0 调用、出现错误提示	reject-error=驳回原因必填，reject 调用数 0	tests/review-workbench.spec.tsx
+AC3	驳回纯空格	同样被拦下	输入 4 个空格后 reject 调用数 0	tests/review-workbench.spec.tsx
+AC3	绕过界面直调 performReject	仍然拦在接口之前	返回 {ok:false,error:'reason_required'}，api.reject 未调用	tests/actions.test.ts
+AC3	要求修改同样必填	空意见与纯空格都拦下	revision-error 出现，requestRevision 调用数 0	tests/review-workbench.spec.tsx, tests/review.test.ts
+AC4	合并接口 target_id	等于被点候选 id 且不等于当前条目 id	request.targetId=sub-0980，request.submissionId=sub-1001	tests/review-workbench.spec.tsx
+AC4	换候选后 target_id 跟着换	点第二条时 targetId=sub-0912	request.targetId=sub-0912	tests/review-workbench.spec.tsx
+AC4	单测层直调 performMerge	targetId 来自候选对象	三条断言 targetId==候选 id / != 自身 / 换候选跟着换 全部通过	tests/actions.test.ts
+AC4	不是重复	走 dismissDuplicate，不触发合并	dismissDuplicate 调用 1 次，mergeInto 调用 0 次	tests/review-workbench.spec.tsx
+通用	TDesign 真渲染	左侧表格为 .t-table，原生 table/select 数量为 0	queue_is_tdesign_table=true，queue_has_native_select=false	docs/checks/browser-checks.json, tests/tdesign-render.spec.tsx
+通用	AI 抽取值只是草稿	详情渲染后写入类接口 0 调用	approve 与 mergeInto 调用数均为 0，点通过后才出现 approve	tests/review-workbench.spec.tsx
+通用	类型检查	0 错误	npx tsc --noEmit exit_code=0	docs/checks/typecheck.log
+通用	单元测试	全部通过	Test Files 7 passed (7)；Tests 83 passed (83)	docs/checks/vitest.log
+通用	生产构建	构建成功	3904 modules transformed，built in 27.40s，exit_code=0	docs/checks/vite-build.log
+通用	浏览器截图脚本	无控制台错误	console_errors=[]，exit_code=0	docs/checks/screenshot.log
+通用	用例有效性	改坏实现后用例必须变红	M1 红 10 条、M2 红 6 条、M3 红 6 条；还原后 83 条全绿	docs/checks/negative-control.log

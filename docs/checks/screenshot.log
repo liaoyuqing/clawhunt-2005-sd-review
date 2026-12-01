@@ -1,0 +1,27 @@
+$ node scripts/screenshot.mjs
+
+queue_rows=5
+queue_total_text="5 条"
+stat_overdue_text="超时 2"
+queue_is_tdesign_table=true
+queue_has_native_select=false
+overdue_row_style={"color":"rgb(227, 77, 89)","overdue":"true","text":"已超时 7 小时 40 分超时"}
+overdue_row_color_is_red=true
+normal_row_style={"color":"rgba(0, 0, 0, 0.9)","overdue":"false","text":"剩余 7 小时 30 分"}
+normal_row_color_is_not_red=true
+highlight_marks=[{"field":"category","text":"场地空间类资源","color":"rgb(5, 148, 250)","background":"rgba(5, 148, 250, 0.15)"},{"field":"region","text":"城东科技园 3 号楼","color":"rgb(131, 78, 194)","background":"rgba(131, 78, 194, 0.15)"},{"field":"capacity","text":"80 人","color":"rgb(43, 164, 113)","background":"rgba(43, 164, 113, 0.15)"},{"field":"title","text":"多功能会议厅","color":"rgb(0, 82, 217)","background":"rgba(0, 82, 217, 0.15)"},{"field":"budget","text":"3000 元每次起","color":"rgb(227, 115, 24)","background":"rgba(227, 115, 24, 0.15)"}]
+highlight_field_count=5
+highlight_color_distinct=5
+field_rows=5
+field_inputs_are_tdesign=true
+visibility_buttons=3
+dup_items=2
+dup_first_similarity="相似度 91%"
+dup_first_rules="命中规则：标题相似同一区域容量一致"
+dup_first_titles=["城东科技园多功能厅对外出租（会员价）","会员企业会议场地资源清单"]
+dup_actions=["合并到已有条目","不是重复","合并到已有条目","不是重复"]
+console_errors=[]
+screenshots=[{"file":"01-queue-overdue.png","bytes":494325},{"file":"02-detail-highlight.png","bytes":494475},{"file":"03-duplicate-panel.png","bytes":67091}]
+screenshots written to docs/screenshots
+
+exit_code=0

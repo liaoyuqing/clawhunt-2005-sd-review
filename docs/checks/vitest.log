@@ -1,0 +1,22 @@
+$ npx vitest run
+
+
+ RUN  v2.1.8 E:/AI接单/Clawhunt/delivery/work/2005/repo
+
+ ✓ tests/highlight.test.ts (8 tests) 10ms
+ ✓ tests/sla.test.ts (20 tests) 11ms
+ ✓ tests/fixtures.test.ts (6 tests) 12ms
+ ✓ tests/review.test.ts (17 tests) 11ms
+ ✓ tests/actions.test.ts (10 tests) 13ms
+ ✓ tests/tdesign-render.spec.tsx (10 tests) 931ms
+ ✓ tests/review-workbench.spec.tsx (12 tests) 2637ms
+   ✓ AI 抽取值只是草稿：渲染不写标签 > 点「通过并发布」之后才出现 approve 调用，且标签带编辑后的值 436ms
+   ✓ AC3 驳回未填原因无法提交 > 只输入空格同样被拦下 381ms
+   ✓ AC3 驳回未填原因无法提交 > 填了原因就可以提交，接口收到规整文本 506ms
+
+ Test Files  7 passed (7)
+      Tests  83 passed (83)
+   Start at  10:57:38
+   Duration  23.49s (transform 7.58s, setup 1.63s, collect 31.63s, tests 3.63s, environment 7.11s, prepare 1.05s)
+
+exit_code=0
