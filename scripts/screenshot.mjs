@@ -7,7 +7,7 @@
 import { chromium } from "playwright-core";
 import { homedir } from "node:os";
 import { existsSync, mkdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
-import { extname, join, normalize } from "node:path";
+import { extname, join, normalize, resolve, sep } from "node:path";
 
 const ROOT = process.cwd();
 const DIST = join(ROOT, "dist");
@@ -68,11 +68,21 @@ page.on("console", (message) => {
   if (message.type() === "error") errors.push(message.text());
 });
 
+const DIST_ROOT = resolve(DIST);
+
+// 只允许读 dist/ 之内的文件：normalize 之后仍可能带 ".."，必须再按解析后的绝对路径做前缀判断，
+// 否则 /../../secret.html 会被 join 出 dist 之外。越界请求一律回 index.html（SPA 路由），不报错也不泄露。
+function resolveRequested(pathname) {
+  const requested = normalize(decodeURIComponent(pathname)).replace(/^[\\/]+/, "");
+  const candidate = resolve(DIST_ROOT, requested);
+  if (candidate !== DIST_ROOT && !candidate.startsWith(DIST_ROOT + sep)) return join(DIST_ROOT, "index.html");
+  if (!requested || !existsSync(candidate) || statSync(candidate).isDirectory()) return join(DIST_ROOT, "index.html");
+  return candidate;
+}
+
 await page.route(ORIGIN + "/**", async (route) => {
   const url = new URL(route.request().url());
-  const requested = normalize(url.pathname).replace(/^[\\/]+/, "");
-  let file = join(DIST, requested);
-  if (!requested || !existsSync(file) || statSync(file).isDirectory()) file = join(DIST, "index.html");
+  const file = resolveRequested(url.pathname);
   await route.fulfill({
     status: 200,
     contentType: MIME[extname(file)] ?? "application/octet-stream",
